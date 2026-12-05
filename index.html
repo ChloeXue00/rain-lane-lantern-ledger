@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#15211f">
+<title>雨巷灯谱｜雾桥镇的守灯人</title>
+<style>
+:root{color-scheme:dark;--bg:#101a19;--panel:#182523;--ink:#f3edda;--muted:#bbc8bc;--gold:#f4c47d;--line:#43534a;--serif:"Songti SC","Noto Serif CJK SC",SimSun,serif;--sans:system-ui,"PingFang SC",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 25% 0%,#223430 0%,var(--bg) 65%);color:var(--ink);font:15px/1.6 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{cursor:default}
+[hidden]{display:none!important}
+.shell{width:min(1320px,100% - 64px);margin:auto;padding:32px 0}
+header{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:24px}
+.kicker{margin:0 0 3px;color:var(--gold);font-size:13px;letter-spacing:.22em}
+h1,h2,h3,p{margin:0}
+h1{font:800 clamp(40px,5vw,72px)/1.1 var(--serif);letter-spacing:.09em;text-shadow:0 4px 28px #0007}
+.intro{margin-top:12px;color:var(--muted)}
+.text-button{min-height:44px;padding:6px 13px;background:transparent;border:1px solid var(--line);border-radius:7px;white-space:nowrap}
+.text-button:hover:not(:disabled){background:#283a34}
+.text-button:disabled{opacity:.65}
+.board{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr);gap:18px}
+.scene{position:relative;aspect-ratio:8/5;background:#0e2424;overflow:hidden;border:1px solid var(--line);border-radius:12px}
+canvas{display:block;width:100%;height:100%}
+.map-title{position:absolute;top:14px;left:15px;background:#101a19e8;border:1px solid #8da0926e;border-radius:5px;padding:4px 10px;letter-spacing:.1em;font-size:13px}
+.pin{position:absolute;transform:translate(-50%,-50%);min-height:44px;border:1px solid #a2b4a2;background:#15221ef5;box-shadow:0 4px 12px #0712119c;border-radius:6px;padding:3px 8px;white-space:nowrap;font-size:12px}
+.pin b{background:#d6e0ce;color:#1c2924;border-radius:50%;padding:1px 5px;margin-right:5px}
+.pin[aria-pressed=true]{border:2px solid var(--gold);background:#3c3021}
+.pin.lit{color:var(--gold);border-color:var(--gold)}
+.pin.lit b{background:var(--gold)}
+.pin.missed{color:#d3c7bd;border-style:dashed}
+.forecast{display:grid;grid-template-columns:repeat(4,1fr);margin-top:10px;gap:6px}
+.forecast div{padding:6px 7px;text-align:center;border:1px solid var(--line);border-radius:5px;color:var(--muted);font-size:12px}
+.forecast strong{display:block;color:inherit;font-variant-numeric:tabular-nums}
+.forecast .current{background:#3b3125;border-color:#bf9a62;color:#ffe4b4}
+.forecast .past{opacity:.75}
+.panel,.book{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 16px}
+.resources{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0;margin:0 0 12px}
+.resources div{padding:4px 6px;text-align:center;border-right:1px solid var(--line)}
+.resources div:last-child{border:0}
+dt{font-size:12px;color:var(--muted)}dd{margin:0;color:var(--gold);font-size:20px;font-weight:750;line-height:1.2}
+.panel h2,.book h2{font:750 22px/1.35 var(--serif)}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 12px}
+.choice{text-align:left;padding:6px 8px;min-height:48px;background:#202f2a;border:1px solid var(--line);border-radius:5px;line-height:1.3}
+.choice span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.choice[aria-pressed=true]{border-color:var(--gold);background:#3a3125}
+.detail{border-top:1px solid var(--line);padding-top:9px}
+.detail h3{font:750 22px/1.3 var(--serif);margin-bottom:4px}
+.detail p{font-size:14px;color:var(--muted)}
+.detail p + p{margin-top:4px}
+#signal{color:var(--gold)}
+.actions{display:flex;gap:8px;margin-top:10px}
+.primary{min-height:44px;border:1px solid #ffd996;border-radius:6px;padding:6px 13px;background:var(--gold);color:#2e2116;font-weight:800;flex:1}
+.primary:hover:not(:disabled){background:#ffdaa4}
+.primary:disabled{background:#3e4a41;border-color:#576259;color:#d1d6cd}
+details{margin-top:11px;color:var(--muted);font-size:13px}
+summary{min-height:32px;cursor:pointer}
+details p{margin-bottom:6px}
+.book{margin-top:16px}
+.book h2{margin-bottom:4px}
+.book ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.book li{border:1px solid var(--line);border-radius:6px;padding:8px;font-size:13px;color:var(--muted)}
+.book strong{display:block;color:var(--gold);font-size:14px}
+.book .placeholder{color:var(--muted);grid-column:1/-1;border:0;padding:0}
+.ending p{margin:7px 0;color:var(--muted)}
+.ending .primary{margin-top:8px;width:100%}
+.notice{min-height:1.6em;color:var(--gold);font-size:13px;margin-bottom:6px}
+dialog{max-width:min(440px,calc(100% - 32px));color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+dialog::backdrop{background:#0009}
+.cover-only .shell{padding:0;width:100%;position:relative}
+.cover-only header{position:absolute;z-index:2;inset:0;display:block;margin:0;padding:6%;background:linear-gradient(100deg,#0c1917e8,#101c1a44 53%,transparent 75%);pointer-events:none}
+.cover-only h1{font-size:clamp(45px,9vw,116px);margin-top:8px}
+.cover-only .kicker{font-size:clamp(12px,1.7vw,22px)}
+.cover-only .intro{color:var(--ink);font-size:clamp(14px,2vw,26px)}
+.cover-only .board{display:block}
+.cover-only .scene{border:0;border-radius:0;aspect-ratio:16/9}
+.cover-only :is(.panel,.book,.forecast,.map-title,#reset,#pins){display:none}
+@media(max-width:960px){.shell{width:calc(100% - 36px)}.board{grid-template-columns:minmax(0,1.25fr) minmax(305px,1fr)}}
+@media(max-width:720px){.shell{width:calc(100% - 24px);padding:20px 0}header{align-items:start;gap:6px;margin-bottom:16px}.intro{font-size:13px}.board{grid-template-columns:minmax(0,1fr);gap:12px}.pin{min-width:44px;padding:2px 4px}.pin b{margin-right:0}.pin .pin-name{display:none}.map-title{top:6px;left:7px;padding:2px 6px;font-size:11px}.book ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header>
+  <div><p class="kicker">雾桥镇 / 守灯手记</p><h1>雨巷灯谱</h1><p class="intro">四个时段，八格灯油。天亮前，替小镇留下今晚的故事。</p></div>
+  <button id="reset" class="text-button" type="button" disabled>重开</button>
+</header>
+<div class="board">
+  <section aria-label="小镇地图和天气预报">
+    <div class="scene"><canvas id="town" width="960" height="600" aria-hidden="true"></canvas><div class="map-title" aria-hidden="true">雾桥镇 · 河岸图</div><div id="pins" aria-label="地图地点"></div></div>
+    <div id="forecast" class="forecast" aria-label="今晚时段与天气"></div>
+  </section>
+  <section class="panel" aria-label="点灯计划">
+    <dl class="resources"><div><dt>灯油</dt><dd id="oil">8</dd></div><div><dt>故事</dt><dd id="stories">0 / 3</dd></div><div><dt>回声</dt><dd id="score">0 / 10</dd></div></dl>
+    <div id="planning">
+      <h2 id="planning-title">你要先点哪一盏？</h2>
+      <div id="choices" class="list" aria-label="故事收集点"></div>
+      <div class="detail" id="detail" aria-label="地点详情">
+        <h3 id="place"></h3><p id="description"></p><p id="conditions"></p><p id="signal"></p>
+      </div>
+      <div class="actions"><button id="light" class="primary" type="button"></button><button id="wait" class="text-button" type="button">等一刻</button></div>
+      <details><summary>玩法与天亮条件</summary><p>每刻点一盏灯，或等到下一刻。点亮即可收下一篇故事和回声。每处只收录一次，部分地点过时便关闭。</p><p>急雨令露天地点多耗 1 格油。风起时露天灯每盏少得 1 点回声。若先收录线索，再点亮关联地点，额外得 2 点回声。天亮时需至少 3 篇故事、10 点回声。</p></details>
+    </div>
+    <div class="ending" id="ending" hidden>
+      <h2 id="ending-title" tabindex="-1"></h2><p id="ending-summary"></p><p id="ending-text"></p>
+      <button id="replay" class="primary" type="button">守下一夜</button>
+    </div>
+  </section>
+</div>
+<section class="book" aria-labelledby="book-title"><h2 id="book-title">今晚的灯谱</h2><p id="notice" class="notice" aria-live="polite" aria-atomic="true"></p><ol id="entries"></ol></section>
+</main>
+<dialog id="reset-dialog" aria-labelledby="reset-title"><form method="dialog"><h2 id="reset-title">重开这一夜？</h2><p>当前灯谱会清空，天气顺序保持一致。</p><div class="actions"><button class="text-button" value="cancel" autofocus>继续守灯</button><button class="primary" value="reset">重开这一夜</button></div></form></dialog>
+<script>
+'use strict';
+
+const places = [
+  {id:'post',name:'邮亭',x:23,y:36,oil:2,echo:2,last:0,note:'邮差会在第一刻离镇。他还捏着一张没人签收的船票。',story:'邮差把船票夹进窗缝。票背有三个小字：等我回。'},
+  {id:'ferry',name:'渡口',x:44,y:62,oil:2,echo:3,last:2,outside:true,clue:'post',note:'末班船等到风起后的这一刻结束。船工认识那张旧船票。',story:'船工用指甲刮了刮船票上的旧戳。那是她第一次独自掌船的日子。',linked:'船工把票翻过来，笑着说：“那三个字，是我写给自己的。”'},
+  {id:'tea',name:'茶棚',x:48,y:30,oil:2,echo:2,last:3,note:'茶客记不得走失的孩子叫什么，只记得她敲杯子的节拍。',story:'老人以两短一长敲响茶杯。棚外没有脚步声，隔壁却响起同样的拍子。'},
+  {id:'mill',name:'纸坊',x:74,y:39,oil:2,echo:3,last:3,clue:'tea',note:'学徒还在折纸灯。茶棚里有段节拍，也许能让她抬头。',story:'学徒折得很慢。每压一道折痕，她都要用指节敲一下桌面。',linked:'听到两短一长，她抬了头：“这是我小时候，叫奶奶开门的暗号。”'},
+  {id:'bridge',name:'石桥',x:61,y:77,oil:3,echo:4,last:3,outside:true,clue:'ferry',note:'桥下悬着一枚旧铜铃。渡口的人知道它为什么只响半声。',story:'桥下铜铃一响，河面亮了一弯。有人把一枚铃舌放进了守桥人的碗里。',linked:'船工认出了碗里的铃舌。小时候，母亲常靠这声铃辨认归航的船。'},
+  {id:'bell',name:'钟楼',x:87,y:60,oil:1,echo:1,last:3,clue:'mill',note:'守钟人手里有面漏光的灯罩。他说，纸坊会把缺口补成一颗星。',story:'守钟人让灯罩缺口朝着河面。一点灯火穿过去，落在早班船的舷上。',linked:'学徒以剩纸剪了一颗星贴在罩上。钟响时，整面墙都落满了星。'}
+];
+const forecasts = [
+  ['细雨','急雨','起风','雨歇'],
+  ['细雨','起风','急雨','雨歇'],
+  ['急雨','细雨','起风','雨歇']
+];
+const times = ['19:00','20:00','21:00','22:00'];
+const $ = id => document.getElementById(id);
+const byId = id => places.find(place => place.id === id);
+const buttonByPlace = new Map();
+
+let state;
+const watch = $('town').getContext('2d');
+
+function start(night) {
+  state = {night, turn:0, oil:8, echo:0, records:[], selected:'post'};
+  render();
+}
+
+function quote(place) {
+  const weather = forecasts[state.night][state.turn];
+  const linked = Boolean(place.clue && state.records.some(entry => entry.id === place.clue));
+  const surcharged = place.outside && weather === '急雨';
+  const windLoss = place.outside && weather === '起风';
+  const oil = place.oil + Number(Boolean(surcharged));
+  const echo = place.echo - Number(Boolean(windLoss)) + (linked ? 2 : 0);
+  let blocked = '';
+  if (state.records.some(entry => entry.id === place.id)) blocked = '已收录';
+  else if (state.turn > place.last) blocked = '已关灯';
+  else if (state.oil < oil) blocked = '灯油不足';
+  return {oil,echo,blocked,linked,surcharged,windLoss};
+}
+
+function choose(id, origin) {
+  if (state.turn === times.length) return;
+  state.selected = id;
+  render();
+  if (origin === 'map' && matchMedia('(max-width:720px)').matches) {
+    $('place').scrollIntoView({block:'nearest'});
+  }
+}
+
+function advance(id) {
+  if (state.turn >= times.length) return;
+  const time = times[state.turn];
+  if (id) {
+    const place = byId(id);
+    const result = quote(place);
+    if (result.blocked) return;
+    state.oil -= result.oil;
+    state.echo += result.echo;
+    state.records.push({id,time,text:result.linked ? place.linked : place.story,echo:result.echo});
+    $('notice').textContent = `${time} 在${place.name}收下一篇故事，回声 +${result.echo}。`;
+  } else {
+    state.records.push({time,text:'把灯油留到下一刻。'});
+    $('notice').textContent = `${time} 未点灯，保留 ${state.oil} 格灯油。`;
+  }
+  state.turn += 1;
+  if (state.turn < times.length && quote(byId(state.selected)).blocked) {
+    state.selected = places.find(place => !quote(place).blocked)?.id || state.selected;
+  }
+  render();
+  if (state.turn === times.length) $('ending-title').focus({preventScroll:true});
+}
+
+function createButton(place, origin) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = origin === 'map' ? 'pin' : 'choice';
+  button.addEventListener('click', () => choose(place.id, origin));
+  if (origin === 'map') {
+    button.style.left = `${place.x}%`;
+    button.style.top = `${place.y}%`;
+    button.innerHTML = `<b aria-hidden="true">${places.indexOf(place) + 1}</b><span class="pin-name">${place.name}</span>`;
+    button.setAttribute('aria-label', place.name);
+    $('pins').append(button);
+  } else {
+    button.innerHTML = `<strong>${places.indexOf(place) + 1} · ${place.name}</strong><span></span>`;
+    $('choices').append(button);
+  }
+  return button;
+}
+
+function render() {
+  const done = state.turn === times.length;
+  const collected = state.records.filter(entry => entry.id);
+  $('oil').textContent = state.oil;
+  $('stories').textContent = `${collected.length} / 3`;
+  $('score').textContent = `${state.echo} / 10`;
+  $('reset').disabled = state.turn === 0 || done;
+  $('planning').hidden = done;
+  $('ending').hidden = !done;
+  $('forecast').innerHTML = times.map((time,i) => `<div class="${i === state.turn ? 'current' : i < state.turn ? 'past' : ''}" ${i === state.turn ? 'aria-current="step"' : ''}><strong>${time}</strong>${forecasts[state.night][i]}</div>`).join('');
+  for (const place of places) {
+    const {pin,choice} = buttonByPlace.get(place.id);
+    const lit = collected.some(entry => entry.id === place.id);
+    const result = done ? null : quote(place);
+    const selected = !done && state.selected === place.id;
+    pin.disabled = done;
+    pin.classList.toggle('lit',lit);
+    pin.classList.toggle('missed',!lit && (done || result?.blocked === '已关灯'));
+    pin.setAttribute('aria-pressed',selected);
+    choice.setAttribute('aria-pressed',selected);
+    choice.lastElementChild.textContent = result?.blocked || (result ? `${result.oil} 油 · +${result.echo} 回声` : '');
+  }
+  if (done) {
+    const won = collected.length >= 3 && state.echo >= 10;
+    $('ending-title').textContent = won ? '灯谱已成' : '有些故事还在雨里';
+    $('ending-summary').textContent = `天亮了。收录 ${collected.length} 篇故事，得到 ${state.echo} 点回声，剩 ${state.oil} 格灯油。`;
+    $('ending-text').textContent = won ? '你把灯谱摊在早班船的长凳上。有人翻到一半，忽然认出了自己的笔迹。' : '守钟人替你把空白的几页夹好。等下一夜，镇上的人还会再开一次门。';
+  } else {
+    $('planning-title').textContent = state.turn ? `${times[state.turn]} · 选一盏灯` : '你要先点哪一盏？';
+    const selected = byId(state.selected);
+    const result = quote(selected);
+    $('place').textContent = selected.name;
+    $('description').textContent = selected.note;
+    $('conditions').textContent = `${selected.outside ? '露天' : '有顶'} · 最晚 ${times[selected.last]} 点亮`;
+    const hints = [];
+    if (result.surcharged) hints.push('急雨多耗 1 油');
+    if (result.windLoss) hints.push('起风少 1 回声');
+    if (selected.clue) {
+      const clue = byId(selected.clue);
+      if (result.linked) hints.push('线索已接上，+2 回声');
+      else if (state.turn > clue.last || state.turn >= selected.last) hints.push(`已错过${clue.name}的线索`);
+      else hints.push(`先点${clue.name}可多得 2 回声`);
+    }
+    $('signal').textContent = hints.join(' · ');
+    $('light').textContent = result.blocked || `点亮 · ${result.oil} 油 / +${result.echo} 回声`;
+    $('light').disabled = Boolean(result.blocked);
+  }
+  $('entries').innerHTML = state.records.length
+    ? state.records.map(entry => `<li><strong>${entry.time} · ${entry.id ? byId(entry.id).name : '等一刻'}${entry.id ? ` · +${entry.echo}` : ''}</strong>${entry.text}</li>`).join('')
+    : '<li class="placeholder">还没有故事。先在地图上选一个地点。</li>';
+  drawTown(collected.map(entry => entry.id),done);
+}
+
+// The artwork is drawn with Canvas paths and seeded texture.
+function drawTown(lit,done) {
+  const ctx = watch;
+  const w = 960, h = 600;
+  let seed = 38190;
+  function random() {
+    seed = (1664525 * seed + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+  function poly(points, fill, stroke) {
+    ctx.beginPath();
+    points.forEach(([x,y],i) => i ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+  }
+  function line(x,y,a,b,color,width=1) {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath();
+    ctx.moveTo(x,y); ctx.lineTo(a,b); ctx.stroke(); ctx.lineWidth = 1;
+  }
+  function rect(x,y,a,b,color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x,y,a,b);
+  }
+  function glow(x,y,r,color) {
+    const light = ctx.createRadialGradient(x,y,0,x,y,r);
+    light.addColorStop(0,color); light.addColorStop(1,'transparent');
+    rect(x-r,y-r,r*2,r*2,light);
+  }
+  function lamp(x,y,on) {
+    if (on) glow(x,y,46,'#e9a04fab');
+    line(x,y-13,x,y+12,'#111c18',3);
+    rect(x-4,y-5,8,8,on ? '#ffdc91' : '#728272');
+    poly([[x-7,y-5],[x+7,y-5],[x,y-11]],'#18211d');
+  }
+  function house(x,y,s,on,tint) {
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.scale(s,s);
+    poly([[-77,18],[4,45],[88,18],[3,-9]],'#10272491');
+    poly([[-60,-53],[18,-28],[18,30],[-60,6]],tint,'#203633');
+    poly([[18,-28],[69,-47],[69,11],[18,30]],'#253a33','#172b29');
+    poly([[-73,-53],[-25,-97],[60,-69],[22,-27]],'#213936','#647368');
+    poly([[-25,-97],[60,-69],[80,-44],[22,-27]],'#142d2b','#50645b');
+    line(-70,-51,22,-23,'#8a9582',2);
+    line(22,-23,81,-43,'#65796c',2);
+    for (let i=0;i<7;i++) {
+      const a = (i+1)*11;
+      line(-24+a,-96+a*.33,-71+a,-52+a*.33,'#83928936');
+    }
+    for (let i=0;i<3;i++) {
+      const a = -48+i*22, b = -31+i*7;
+      poly([[a,b],[a+13,b+4],[a+13,b+19],[a,b+15]],on ? '#ffce81' : '#637d6b','#172725');
+      if (on) glow(a+7,b+9,24,'#ffc97963');
+      line(a+6,b+2,a+6,b+16,'#26342b');
+    }
+    poly([[37,-10],[51,-15],[51,17],[37,23]],'#172925');
+    if (on) lamp(60,0,true);
+    ctx.restore();
+  }
+  function tree(x,y,s) {
+    ctx.save();
+    ctx.translate(x,y); ctx.scale(s,s);
+    line(0,8,2,-39,'#152b27',4);
+    for (let i=0;i<5;i++) {
+      const a = 17-i*2, b = -8-i*8;
+      poly([[-a,b+8],[1,b-19],[a,b+4],[7,b+1],[3,b+9]],i%2 ? '#25473e' : '#193932');
+    }
+    ctx.restore();
+  }
+  const current = done ? '雨歇' : forecasts[state.night][state.turn];
+  const sky = ctx.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,done ? '#596d67' : '#223e40');
+  sky.addColorStop(.33,'#33554e');
+  sky.addColorStop(1,'#102d2b');
+  rect(0,0,w,h,sky);
+  glow(746,76,238,done ? '#f1c89c79' : '#9db6a94f');
+  for (let layer=0;layer<4;layer++) {
+    const base = 128 + layer*34;
+    const points = [[0,h],[0,base]];
+    for (let i=0;i<21;i++) {
+      const x = i*48;
+      points.push([x,base - 24*Math.sin(i*.56+layer) - random()*(52-layer*5)]);
+    }
+    points.push([w,h]);
+    poly(points,['#345350','#2f4b49','#294742','#223f38'][layer]);
+  }
+  // The canal and wet stone embankments cut diagonally through town.
+  poly([[0,409],[330,338],[568,189],[788,123],[960,112],[960,187],[793,209],[658,284],[477,457],[243,600],[0,600]],'#142f31','#4d6e64');
+  poly([[0,421],[323,351],[575,202],[796,138],[960,126],[960,172],[777,197],[643,270],[462,448],[221,600],[0,600]],'#1f4548');
+  for (let i=0;i<340;i++) {
+    const y = 114+random()*489;
+    const left = y<345 ? 330+((345-y)*2.6) : Math.max(0,330-(y-345)*4.1);
+    const right = Math.min(w,801-(y-197)*1.45);
+    if (right<left) continue;
+    const x = left + random()*(right-left);
+    line(x,y,Math.min(right,x+8+random()*58),y-1,random()>.66 ? '#adc5b045' : '#112e315d');
+  }
+  poly([[0,368],[186,323],[310,329],[450,253],[599,165],[780,119],[807,128],[601,184],[461,270],[321,350],[186,343],[0,394]],'#587066','#759083');
+  poly([[428,600],[551,487],[691,405],[795,351],[960,330],[960,348],[807,368],[705,422],[565,510],[469,600]],'#50695a','#6e8676');
+  for (let i=0;i<70;i++) {
+    const x=random()*w, y=95+random()*h*.8;
+    const riverLeft = y<345 ? 330+((345-y)*2.6) : Math.max(0,330-(y-345)*4.1);
+    const riverRight = Math.min(w,801-(y-197)*1.45);
+    if (x<riverLeft-30 || x>riverRight+30) tree(x,y,.28+random()*.8);
+  }
+  const buildings = [
+    [79,266,1.06],[156,228,.82],[204,235,1.1,'post'],[301,240,.87],
+    [359,199,.99],[460,196,1.13,'tea'],[507,154,.66],[560,145,.6],
+    [835,221,.96],[714,250,1.22,'mill'],[776,270,.77],[905,304,1.03],
+    [827,380,.97,'bell'],[757,428,.95],[923,438,1.15],[690,486,1.02],
+    [579,548,1.15],[108,511,.96],[47,539,1.28]
+  ];
+  for (const [x,y,s,id] of buildings.sort((a,b)=>a[1]-b[1])) {
+    house(x,y,s,id ? lit.includes(id) : random()>.72,random()>.45 ? '#445c4f' : '#384f46');
+  }
+  poly([[312,366],[387,345],[453,370],[439,394],[370,376],[319,390]],'#6b6851','#778679');
+  for (let i=0;i<11;i++) {
+    const x=322+i*11;
+    line(x,364+Math.abs(i-6)*1.4,x+5,383+Math.abs(i-6)*1.4,'#253832');
+  }
+  poly([[409,393],[459,403],[472,396],[427,382]],'#172927','#8f9d85');
+  lamp(401,352,lit.includes('ferry'));
+  poly([[437,422],[466,397],[590,442],[626,474],[605,499],[567,468],[451,431]],'#162c2a','#769084');
+  poly([[452,411],[468,395],[589,436],[626,467],[611,480],[577,451]],'#7a8a76','#a8a991');
+  for (let i=0;i<12;i++) {
+    line(458+i*13,402+i*4.8,450+i*13,414+i*4.8,'#4e675a',1.5);
+  }
+  line(458,400,591,444,'#384c40',3);
+  lamp(580,447,lit.includes('bridge'));
+  if (lit.includes('ferry') || lit.includes('bridge')) {
+    for (let i=0;i<38;i++) {
+      const x = lit.includes('ferry') ? 402 : 576;
+      const y = lit.includes('ferry') ? 382 : 470;
+      const j = (random()-.5)*90;
+      const dy = random()*90;
+      line(x+j,y+dy,x+j+10+random()*24,y+dy,'#f5ae5566',1.5);
+    }
+  }
+  const count = {'细雨':290,'急雨':760,'起风':420,'雨歇':0}[current];
+  for (let i=0;i<count;i++) {
+    const x=random()*w, y=random()*h, len=5+random()*17;
+    line(x,y,x-(current==='起风' ? len*.85 : len*.32),y+len,'#bee2ce39');
+  }
+  const shade = ctx.createRadialGradient(500,284,170,500,284,605);
+  shade.addColorStop(0,'#07141100'); shade.addColorStop(1,'#071411bc');
+  rect(0,0,w,h,shade);
+}
+
+for (const place of places) {
+  buttonByPlace.set(place.id,{pin:createButton(place,'map'),choice:createButton(place,'list')});
+}
+$('light').addEventListener('click',()=>advance(state.selected));
+$('wait').addEventListener('click',()=>advance());
+$('replay').addEventListener('click',()=>{
+  $('notice').textContent = '';
+  start((state.night+1)%forecasts.length);
+  buttonByPlace.get(state.selected).choice.focus();
+});
+$('reset').addEventListener('click',()=>{
+  $('reset-dialog').returnValue = 'cancel';
+  $('reset-dialog').showModal();
+});
+$('reset-dialog').addEventListener('close',()=>{
+  if ($('reset-dialog').returnValue === 'reset') {
+    $('notice').textContent = '';
+    start(state.night);
+    buttonByPlace.get(state.selected).choice.focus();
+  }
+});
+
+start(0);
+if (new URLSearchParams(location.search).has('cover')) {
+  document.body.classList.add('cover-only');
+  $('town').height = 540;
+  $('town').style.height = '111.111%';
+  document.querySelector('.intro').textContent = '天亮前，替小镇留下今晚的故事。';
+  drawTown(['ferry','tea','mill','bridge','bell'],false);
+}
+</script>
+</body>
+</html>
